@@ -1,0 +1,29 @@
+[Unit]
+Description=Video launcher web panel
+Documentation=file:/opt/vlaunch/README.md
+After=local-fs.target
+ConditionPathExists=/opt/vlaunch/.venv/bin/python3
+# No network dependency of any kind. The panel is listening the moment a cable
+# gets plugged in later.
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=vlaunch
+Group=vlaunch
+WorkingDirectory=/opt/vlaunch
+Environment=PYTHONUNBUFFERED=1
+# Large uploads must spool onto the media filesystem, never into a tmpfs.
+Environment=TMPDIR=/opt/vlaunch/media/.tmp
+# The panel's own state, kept off the module path that root runs python from.
+StateDirectory=vlaunch
+StateDirectoryMode=0750
+ExecStartPre=/bin/mkdir -p /opt/vlaunch/media/.tmp
+ExecStart=/opt/vlaunch/.venv/bin/python3 -m app.web
+Restart=always
+RestartSec=3
+TimeoutStopSec=10
+ProtectHome=yes
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,34 @@
+[Unit]
+Description=Video launcher playback
+Documentation=file:/opt/vlaunch/README.md
+After=local-fs.target sound.target
+Wants=sound.target
+ConditionPathExists=/opt/vlaunch/bin/player.sh
+# Never stop trying. A box on a shelf has nobody to press a button for it.
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=root
+Group=vlaunch
+UMask=0007
+WorkingDirectory=/opt/vlaunch
+Environment=HOME=/root
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/vlaunch/bin/player.sh
+Restart=always
+RestartSec=2
+KillMode=mixed
+TimeoutStopSec=15
+
+# The service owns tty1 so no login prompt is ever drawn over the video.
+StandardInput=tty
+StandardOutput=journal
+StandardError=journal
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=yes
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,26 @@
+{
+  "blockdevices": [
+    {"name":"nvme0n1","path":"/dev/nvme0n1","size":256060514304,"type":"disk","fstype":null,
+     "mountpoint":null,"model":"WDC PC SN730","vendor":null,"rm":false,"ro":false,"hotplug":false,
+     "uuid":null,"label":null,"tran":"nvme",
+     "children":[
+       {"name":"nvme0n1p1","path":"/dev/nvme0n1p1","size":536870912,"type":"part","fstype":"vfat",
+        "mountpoint":"/boot/efi","model":null,"vendor":null,"rm":false,"ro":false,"hotplug":false,
+        "uuid":"1234-ABCD","label":null,"tran":null},
+       {"name":"nvme0n1p2","path":"/dev/nvme0n1p2","size":255521521664,"type":"part","fstype":"ext4",
+        "mountpoint":"/","model":null,"vendor":null,"rm":false,"ro":false,"hotplug":false,
+        "uuid":"aaaa-bbbb-cccc","label":null,"tran":null}
+     ]},
+    {"name":"sda","path":"/dev/sda","size":64023257088,"type":"disk","fstype":null,"mountpoint":null,
+     "model":"Ultra Fit","vendor":"SanDisk ","rm":true,"ro":false,"hotplug":true,"uuid":null,
+     "label":null,"tran":"usb",
+     "children":[
+       {"name":"sda1","path":"/dev/sda1","size":64021159936,"type":"part","fstype":"ext4",
+        "mountpoint":null,"model":null,"vendor":null,"rm":true,"ro":false,"hotplug":true,
+        "uuid":"ffff-1111-2222","label":"SIGNAGE","tran":null}
+     ]},
+    {"name":"sdb","path":"/dev/sdb","size":8003477504,"type":"disk","fstype":"vfat","mountpoint":null,
+     "model":"DataTraveler","vendor":"Kingston","rm":true,"ro":true,"hotplug":true,
+     "uuid":"9999-8888","label":"BACKUP","tran":"usb"}
+  ]
+}

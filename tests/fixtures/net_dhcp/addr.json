@@ -1,0 +1,11 @@
+[
+ {"ifindex":1,"ifname":"lo","flags":["LOOPBACK","UP","LOWER_UP"],"operstate":"UNKNOWN","address":"00:00:00:00:00:00",
+  "addr_info":[{"family":"inet","local":"127.0.0.1","prefixlen":8}]},
+ {"ifindex":2,"ifname":"enp1s0","flags":["BROADCAST","MULTICAST","UP","LOWER_UP"],"operstate":"UP",
+  "address":"9c:6b:00:11:22:33",
+  "addr_info":[{"family":"inet","local":"192.168.1.42","prefixlen":24},{"family":"inet6","local":"fe80::1"}]},
+ {"ifindex":3,"ifname":"enp2s0","flags":["BROADCAST","MULTICAST"],"operstate":"DOWN",
+  "address":"9c:6b:00:11:22:34","addr_info":[]},
+ {"ifindex":4,"ifname":"docker0","flags":["BROADCAST","MULTICAST"],"operstate":"DOWN",
+  "address":"02:42:aa:bb:cc:dd","addr_info":[{"family":"inet","local":"172.17.0.1","prefixlen":16}]}
+]

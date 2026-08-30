@@ -1,0 +1,5 @@
+{
+  "hw:0,0": true,
+  "hw:0,3": {"ok": false, "note": "audio open error: No such device"},
+  "hw:1,0": true
+}

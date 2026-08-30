@@ -1,0 +1,2 @@
+ 0 [HDMI           ]: HDA-Intel - HDA Intel HDMI
+                      HDA Intel HDMI at 0xdf220000 irq 31

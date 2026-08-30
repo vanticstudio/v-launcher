@@ -1,0 +1,9 @@
+[Unit]
+Description=Restart the video launcher player after a display change
+Documentation=file:/opt/vlaunch/README.md
+ConditionPathExists=/opt/vlaunch/bin/hdmi-hotplug.sh
+
+[Service]
+Type=oneshot
+ExecStart=/opt/vlaunch/bin/hdmi-hotplug.sh
+TimeoutStartSec=60

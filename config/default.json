@@ -1,0 +1,23 @@
+{
+  "brand_name": "Vantic Professional Services",
+  "active_media": null,
+  "loop_mode": "forever",
+  "loop_count": 3,
+  "volume": 100,
+  "audio_mode": "auto",
+  "audio_device": null,
+  "audio_priority": ["hdmi", "usb", "analog"],
+  "hwdec": "auto",
+  "mute_on_boot": false,
+  "web_port": 7777,
+  "auth_token": null,
+  "show_info_screen_when_idle": true,
+  "network": {
+    "managed": false,
+    "interface": null,
+    "method": "dhcp",
+    "address": null,
+    "gateway": null,
+    "nameservers": []
+  }
+}

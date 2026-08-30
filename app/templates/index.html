@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>{{ brand_name }} &middot; Video Launcher</title>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+
+{% include "icons.svg" %}
+
+<a class="skip" href="#main">Skip to the console</a>
+
+<header class="topbar">
+  <div class="ident">
+    <span class="mark" aria-hidden="true">
+      <svg viewBox="0 0 28 28"><use href="#i-mark"></use></svg>
+    </span>
+    <span class="ident-text">
+      <span class="ident-name">{{ brand_name }}</span>
+      <span class="legend">Video launcher console</span>
+    </span>
+  </div>
+
+  <div class="topbar-status">
+    <span class="statuslamp" id="topLamp" data-state="unknown">
+      <i class="lamp" aria-hidden="true"></i>
+      <span id="topLampText">Connecting</span>
+    </span>
+    <span class="legend mono" id="topAddress">&nbsp;</span>
+    {% if protected %}<a class="ghost" href="/logout">Sign out</a>{% endif %}
+  </div>
+</header>
+
+<div class="shell">
+
+  <nav class="rail" aria-label="Console sections">
+    <button class="railbtn is-active" data-view="overview" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gauge"></use></svg><span>Overview</span>
+    </button>
+    <button class="railbtn" data-view="media" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-film"></use></svg><span>Media</span>
+    </button>
+    <button class="railbtn" data-view="playback" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-loop"></use></svg><span>Playback</span>
+    </button>
+    <button class="railbtn" data-view="audio" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wave"></use></svg><span>Audio</span>
+    </button>
+    <button class="railbtn" data-view="network" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-net"></use></svg><span>Network</span>
+    </button>
+    <button class="railbtn" data-view="storage" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-disk"></use></svg><span>Storage</span>
+    </button>
+    <button class="railbtn" data-view="system" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cog"></use></svg><span>System</span>
+    </button>
+    <div class="rail-foot">
+      <span class="legend">Vantic</span>
+      <span class="legend mono">v{{ version }}</span>
+    </div>
+  </nav>
+
+  <main id="main">
+
+  <!-- ================================================== OVERVIEW -->
+  <section class="view is-active" data-view="overview">
+    <h1 class="viewtitle">Overview</h1>
+
+    <div class="chain panel" id="signalChain">
+      <div class="chain-head">
+        <span class="legend">Signal chain</span>
+        <button class="ghost small" id="btnRefreshChain" type="button">Refresh</button>
+      </div>
+      <ol class="stages">
+        <li class="stage" data-stage="source">
+          <span class="legend">Source</span>
+          <span class="stage-lamp"><i class="lamp" aria-hidden="true"></i><b id="chSourceState">unknown</b></span>
+          <span class="stage-value mono" id="chSourceValue">no file</span>
+          <span class="stage-detail mono" id="chSourceDetail">&nbsp;</span>
+        </li>
+        <li class="stage" data-stage="decode">
+          <span class="legend">Decode</span>
+          <span class="stage-lamp"><i class="lamp" aria-hidden="true"></i><b id="chDecodeState">unknown</b></span>
+          <span class="stage-value mono" id="chDecodeValue">&mdash;</span>
+          <span class="stage-detail mono" id="chDecodeDetail">&nbsp;</span>
+        </li>
+        <li class="stage" data-stage="display">
+          <span class="legend">Display</span>
+          <span class="stage-lamp"><i class="lamp" aria-hidden="true"></i><b id="chDisplayState">unknown</b></span>
+          <span class="stage-value mono" id="chDisplayValue">&mdash;</span>
+          <span class="stage-detail mono" id="chDisplayDetail">&nbsp;</span>
+        </li>
+        <li class="stage" data-stage="audio">
+          <span class="legend">Audio out</span>
+          <span class="stage-lamp"><i class="lamp" aria-hidden="true"></i><b id="chAudioState">unknown</b></span>
+          <span class="stage-value mono" id="chAudioValue">&mdash;</span>
+          <span class="stage-detail mono" id="chAudioDetail">&nbsp;</span>
+        </li>
+      </ol>
+    </div>
+
+    <div class="split">
+      <div class="panel monitor">
+        <div class="panel-head">
+          <span class="legend">On screen now</span>
+          <div class="head-actions">
+            <label class="toggle small">
+              <input type="checkbox" id="liveFrame">
+              <span>Live</span>
+            </label>
+            <button class="ghost small" id="btnGrab" type="button">Capture</button>
+          </div>
+        </div>
+        <div class="screen" id="screenWrap">
+          <img id="frame" alt="The frame currently on the display" hidden>
+          <div class="screen-empty" id="frameEmpty">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-film"></use></svg>
+            <p>Press Capture to pull the frame the display is showing.</p>
+          </div>
+        </div>
+        <div class="transport">
+          <div class="track"><div class="track-fill" id="npBar"></div></div>
+          <div class="transport-meta">
+            <span class="mono" id="npPosition">0:00</span>
+            <span class="mono" id="npLoop">&nbsp;</span>
+            <span class="mono" id="npDuration">0:00</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stack">
+        <div class="panel">
+          <span class="legend">Readouts</span>
+          <dl class="kv">
+            <dt>Player</dt><dd class="mono" id="roPlayer">unknown</dd>
+            <dt>Now playing</dt><dd class="mono" id="roFile">nothing</dd>
+            <dt>Volume</dt><dd class="mono" id="roVolume">unknown</dd>
+            <dt>Uptime</dt><dd class="mono" id="roUptime">unknown</dd>
+            <dt>Storage free</dt><dd class="mono" id="roDisk">unknown</dd>
+            <dt>Hostname</dt><dd class="mono" id="roHost">unknown</dd>
+          </dl>
+        </div>
+        <div class="panel">
+          <span class="legend">Quick actions</span>
+          <div class="actions">
+            <button class="btn" id="btnRestart" type="button">Restart player</button>
+            <button class="btn" data-goto="media" type="button">Change video</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================== MEDIA -->
+  <section class="view" data-view="media">
+    <h1 class="viewtitle">Media</h1>
+
+    <div class="panel">
+      <div class="dropzone" id="dropzone">
+        <svg viewBox="0 0 24 24" class="dz-icon" aria-hidden="true"><use href="#i-upload"></use></svg>
+        <p class="dz-title">Drop a video here</p>
+        <p class="legend">mp4 &nbsp;mkv &nbsp;mov &nbsp;webm &nbsp;avi &nbsp;m4v</p>
+        <button class="btn primary" type="button" id="btnPickFile">Choose a file</button>
+        <input id="fileInput" type="file" accept=".mp4,.mkv,.mov,.webm,.avi,.m4v" hidden>
+        <p class="hint">1080p H.264 plays on the widest range of hardware.</p>
+      </div>
+
+      <div class="upload hidden" id="uploadBox">
+        <div class="upload-head">
+          <span class="mono" id="upName">uploading</span>
+          <span class="mono" id="upPercent">0%</span>
+        </div>
+        <div class="track"><div class="track-fill" id="upBar"></div></div>
+        <div class="upload-foot">
+          <span class="legend mono" id="upRate">&nbsp;</span>
+          <button class="ghost small" id="btnCancelUpload" type="button">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <span class="legend">Library <span class="mono" id="libCount">0</span></span>
+        <div class="head-actions">
+          <label class="toggle small">
+            <input type="checkbox" id="selectAll">
+            <span>Select all</span>
+          </label>
+          <button class="btn danger small hidden" id="btnDeleteSelected" type="button">Delete selected</button>
+        </div>
+      </div>
+      <ul class="library" id="library"></ul>
+    </div>
+  </section>
+
+  <!-- ================================================== PLAYBACK -->
+  <section class="view" data-view="playback">
+    <h1 class="viewtitle">Playback</h1>
+
+    <div class="panel">
+      <span class="legend">Loop behaviour</span>
+      <div class="choices" id="loopChoices">
+        <label class="choice">
+          <input type="radio" name="loopMode" value="forever">
+          <span class="choice-body">
+            <b>Loop forever</b>
+            <span class="legend">Restarts the moment it ends. The normal setting for a shop screen.</span>
+          </span>
+        </label>
+        <label class="choice">
+          <input type="radio" name="loopMode" value="count">
+          <span class="choice-body">
+            <b>Repeat a set number of times</b>
+            <span class="legend">Plays through, then holds the last frame.</span>
+            <span class="inline-field">
+              <input type="number" id="loopCount" min="1" max="9999" step="1" value="3">
+              <span class="legend">times</span>
+            </span>
+          </span>
+        </label>
+        <label class="choice">
+          <input type="radio" name="loopMode" value="once">
+          <span class="choice-body">
+            <b>Play once and hold</b>
+            <span class="legend">Runs through once and freezes on the last frame. No black screen.</span>
+          </span>
+        </label>
+      </div>
+    </div>
+
+    <div class="panel">
+      <span class="legend">Startup and decoding</span>
+      <div class="fields">
+        <label class="toggle">
+          <input type="checkbox" id="muteOnBoot">
+          <span>Start muted</span>
+        </label>
+        <label class="toggle">
+          <input type="checkbox" id="infoScreen">
+          <span>Show the address screen when no video is loaded</span>
+        </label>
+        <label class="field">
+          <span class="legend">Hardware decoding</span>
+          <select id="hwdec">
+            {% for value in ["auto", "auto-safe", "auto-copy", "vaapi", "vaapi-copy", "no"] %}
+            <option value="{{ value }}" {% if config.hwdec == value %}selected{% endif %}>{{ value }}</option>
+            {% endfor %}
+          </select>
+          <span class="hint">Leave this on auto unless the picture stutters. Set it to no to force software decoding.</span>
+        </label>
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="btnApplyPlayback" type="button">Apply and restart player</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================== AUDIO -->
+  <section class="view" data-view="audio">
+    <h1 class="viewtitle">Audio</h1>
+
+    <div class="panel">
+      <div class="panel-head">
+        <span class="legend">Output in use</span>
+        <button class="ghost small" id="btnRescan" type="button">Rescan</button>
+      </div>
+      <p class="readout mono" id="audioInUse">checking</p>
+      <div class="devices" id="deviceList" role="radiogroup" aria-label="Audio output"></div>
+    </div>
+
+    <div class="panel">
+      <span class="legend">Level</span>
+      <div class="volrow">
+        <input type="range" id="volume" min="0" max="100" step="1" value="{{ config.volume }}"
+               aria-label="Playback volume">
+        <span class="mono vol" id="volumeValue">100</span>
+      </div>
+      <div class="actions">
+        <button class="btn" id="btnMute" type="button">Mute</button>
+        <button class="btn warn" id="btnTone" type="button">Test tone, very loud</button>
+      </div>
+      <p class="hint">The mixer is opened all the way at every start and gain stops at 100, because
+        pushing past it clips. If it is still quiet, turn up the television or the amplifier.</p>
+    </div>
+  </section>
+
+  <!-- ================================================== NETWORK -->
+  <section class="view" data-view="network">
+    <h1 class="viewtitle">Network</h1>
+
+    <div class="panel">
+      <div class="panel-head">
+        <span class="legend">Interfaces</span>
+        <button class="ghost small" id="btnRefreshNet" type="button">Refresh</button>
+      </div>
+      <div class="iflist" id="interfaceList"></div>
+    </div>
+
+    <div class="panel">
+      <span class="legend">Addressing</span>
+      <div class="fields">
+        <label class="field">
+          <span class="legend">Interface</span>
+          <select id="netInterface"></select>
+        </label>
+        <div class="seg" role="radiogroup" aria-label="Addressing method">
+          <label class="segbtn">
+            <input type="radio" name="netMethod" value="dhcp" checked>
+            <span>Automatic (DHCP)</span>
+          </label>
+          <label class="segbtn">
+            <input type="radio" name="netMethod" value="static">
+            <span>Static address</span>
+          </label>
+        </div>
+        <div class="staticfields hidden" id="staticFields">
+          <label class="field">
+            <span class="legend">IP address and prefix</span>
+            <input type="text" id="netAddress" inputmode="decimal" placeholder="192.168.1.50/24" class="mono">
+          </label>
+          <label class="field">
+            <span class="legend">Gateway</span>
+            <input type="text" id="netGateway" inputmode="decimal" placeholder="192.168.1.1" class="mono">
+          </label>
+          <label class="field">
+            <span class="legend">DNS servers</span>
+            <input type="text" id="netDns" placeholder="1.1.1.1, 8.8.8.8" class="mono">
+          </label>
+        </div>
+        <label class="field">
+          <span class="legend">Hostname</span>
+          <input type="text" id="netHostname" class="mono" maxlength="63" placeholder="lobby-screen">
+          <span class="hint">Lowercase letters, numbers and hyphens. This is what the idle screen shows.</span>
+        </label>
+      </div>
+      <div class="warnbox" id="netWarning">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-warn"></use></svg>
+        <p>Applying a new address closes this page. The console will be at the new address, and the
+          idle screen on the television always shows where to find it.</p>
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="btnApplyNet" type="button">Apply network settings</button>
+        <button class="btn" id="btnNetDhcp" type="button">Hand back to DHCP</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <span class="legend">Console port</span>
+      <div class="fields inline">
+        <label class="field narrow">
+          <span class="legend">Port</span>
+          <input type="number" id="webPort" class="mono" min="1024" max="65535" step="1" value="{{ config.web_port }}">
+        </label>
+        <button class="btn" id="btnApplyPort" type="button">Change port</button>
+      </div>
+      <p class="hint">Ports below 1024 are not available, because the console does not run as root.</p>
+    </div>
+  </section>
+
+  <!-- ================================================== STORAGE -->
+  <section class="view" data-view="storage">
+    <h1 class="viewtitle">Storage</h1>
+
+    <div class="panel">
+      <div class="panel-head">
+        <span class="legend">Media volume</span>
+        <span class="legend mono" id="stDevice">&nbsp;</span>
+      </div>
+      <div class="meter" id="storageMeter">
+        <div class="meter-seg" data-seg="media"></div>
+        <div class="meter-seg" data-seg="thumbs"></div>
+        <div class="meter-seg" data-seg="other"></div>
+      </div>
+      <ul class="meter-key">
+        <li><i data-seg="media"></i>Videos <b class="mono" id="stMedia">0</b></li>
+        <li><i data-seg="thumbs"></i>Posters <b class="mono" id="stThumbs">0</b></li>
+        <li><i data-seg="other"></i>Other <b class="mono" id="stOther">0</b></li>
+        <li><i data-seg="free"></i>Free <b class="mono" id="stFree">0</b></li>
+      </ul>
+      <dl class="kv">
+        <dt>Location</dt><dd class="mono" id="stPath">/opt/vlaunch/media</dd>
+        <dt>Files</dt><dd class="mono" id="stCount">0</dd>
+        <dt>Reserved headroom</dt><dd class="mono" id="stHeadroom">1.0 GB</dd>
+      </dl>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <span class="legend">Drives</span>
+        <button class="ghost small" id="btnRefreshDisk" type="button">Rescan</button>
+      </div>
+      <div class="drives" id="driveList"></div>
+      <p class="hint">Only removable drives can be managed here. The disk this box boots from is never
+        offered, and partition tables are not editable from the console on purpose.</p>
+    </div>
+
+    <div class="panel">
+      <span class="legend">Largest files</span>
+      <ul class="sizelist" id="sizeList"></ul>
+      <div class="actions">
+        <button class="btn" data-goto="media" type="button">Manage the library</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================== SYSTEM -->
+  <section class="view" data-view="system">
+    <h1 class="viewtitle">System</h1>
+
+    <div class="panel">
+      <span class="legend">Identity and access</span>
+      <div class="fields">
+        <label class="field">
+          <span class="legend">Console name</span>
+          <input type="text" id="brandName" maxlength="64" value="{{ config.brand_name }}">
+          <span class="hint">Shown in the header and on the idle screen.</span>
+        </label>
+        <label class="field">
+          <span class="legend">Access token</span>
+          <input type="text" id="authToken" maxlength="128" class="mono" value="{{ config.auth_token or '' }}"
+                 placeholder="leave blank to allow anyone on the network">
+          <span class="hint">There is no encryption on this connection. A token stops accidents, not
+            somebody who is already on the same wire.</span>
+        </label>
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="btnSaveIdentity" type="button">Save</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <span class="legend">Services</span>
+      <dl class="kv">
+        <dt>Player</dt><dd class="mono" id="svcPlayer">unknown</dd>
+        <dt>Console</dt><dd class="mono" id="svcWeb">unknown</dd>
+        <dt>Version</dt><dd class="mono">{{ version }}</dd>
+      </dl>
+      <div class="actions">
+        <button class="btn" id="btnRestart2" type="button">Restart player</button>
+        <button class="btn warn" id="btnReboot" type="button">Reboot box</button>
+        <button class="btn danger" id="btnShutdown" type="button">Shut down</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <span class="legend">Journal</span>
+        <div class="head-actions">
+          <select id="logUnit" class="compact">
+            <option value="player">Player</option>
+            <option value="web">Console</option>
+          </select>
+          <button class="ghost small" id="btnLogs" type="button">Load</button>
+        </div>
+      </div>
+      <pre class="log" id="logBox">Press Load to read the last 200 lines.</pre>
+    </div>
+
+    <div class="panel">
+      <span class="legend">Settings file</span>
+      <div class="actions">
+        <a class="btn" id="btnExport" href="/api/config/export" download="vlaunch-config.json">Export settings</a>
+        <button class="btn" type="button" id="btnImport">Import settings</button>
+        <input id="importInput" type="file" accept="application/json,.json" hidden>
+        <button class="btn danger" id="btnReset" type="button">Reset to defaults</button>
+      </div>
+      <p class="hint">Export leaves out the access token, the network settings and the port, so one
+        file can seed a whole fleet without two boxes fighting over an address.</p>
+    </div>
+
+    <div class="panel about">
+      <span class="legend">About</span>
+      <p><b>Vantic Professional Services</b> video launcher.
+         Open source signage playback for small business. Runs on any PC or mini PC.</p>
+      <p class="legend mono">Version {{ version }} &middot; Ubuntu Server 24.04 LTS &middot; mpv, ffmpeg, ALSA</p>
+    </div>
+  </section>
+
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-card panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <h2 id="sheetTitle">Confirm</h2>
+    <p id="sheetBody">Are you sure?</p>
+    <label class="field hidden" id="sheetPromptWrap">
+      <span class="legend" id="sheetPromptLabel">Type to confirm</span>
+      <input type="text" id="sheetPrompt" class="mono" autocomplete="off">
+    </label>
+    <div class="actions end">
+      <button class="btn" id="sheetCancel" type="button">Cancel</button>
+      <button class="btn danger" id="sheetConfirm" type="button">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

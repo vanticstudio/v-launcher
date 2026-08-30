@@ -1,0 +1,5 @@
+[
+ {"ifindex":1,"ifname":"lo","flags":["LOOPBACK","UP","LOWER_UP"],"operstate":"UNKNOWN","address":"00:00:00:00:00:00","addr_info":[]},
+ {"ifindex":2,"ifname":"eno1","flags":["BROADCAST","MULTICAST","UP","LOWER_UP"],"operstate":"UP",
+  "address":"00:1a:2b:3c:4d:5e","addr_info":[{"family":"inet","local":"10.20.0.50","prefixlen":24}]}
+]

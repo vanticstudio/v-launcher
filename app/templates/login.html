@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>{{ brand_name }} &middot; Sign in</title>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body class="centred">
+{% include "icons.svg" %}
+<form class="panel login" method="post" action="/login">
+  <span class="mark" aria-hidden="true">
+    <svg viewBox="0 0 28 28"><use href="#i-mark"></use></svg>
+  </span>
+  <h1>{{ brand_name }}</h1>
+  <p>Enter the access token to open the console.</p>
+  {% if bad %}<p class="error">That token was not accepted.</p>{% endif %}
+  <label class="field">
+    <span class="legend">Access token</span>
+    <input type="password" name="token" class="mono" autocomplete="current-password" autofocus>
+  </label>
+  <button class="btn primary" type="submit">Open the console</button>
+  <span class="legend mono">Vantic Professional Services &middot; v{{ version }}</span>
+</form>
+</body>
+</html>

@@ -1,0 +1,14 @@
+# A display being plugged in, unplugged or renegotiated fires a DRM change
+# event. Restart the player so it picks up the new connector and the HDMI audio
+# sink that came with it. This is the fix for the box being powered on before
+# the television.
+#
+# RUN+= rather than TAG+="systemd" with SYSTEMD_WANTS. The systemd route hangs
+# the start job off the DRM card device unit, and that unit only transitions to
+# plugged once: every hotplug after the first is dropped, so plugging into a
+# second television would never recover. --no-block is required because a udev
+# worker must not sit and wait on a job that restarts a service.
+#
+# The restart itself is debounced in bin/hdmi-hotplug.sh, because a receiver
+# waking up emits a burst of these.
+ACTION=="change", SUBSYSTEM=="drm", ENV{HOTPLUG}=="1", RUN+="/usr/bin/systemctl --no-block start vlaunch-hdmi-reload.service"
